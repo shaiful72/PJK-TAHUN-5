@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuiz Imbangan & Kestabilan</title>
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to right, #eef2f7, #f8fbff);
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  padding: 20px;
+  background: #4a90e2;
+  color: white;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+.option {
+  display: block;
+  padding: 10px;
+  margin: 5px 0;
+  border-radius: 10px;
+  background: #f1f5f9;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: #dbeafe;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  background: #4a90e2;
+  color: white;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #357ABD;
+}
+
+.badge {
+  float: right;
+  background: #ffd166;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.correct { color: green; }
+.wrong { color: red; }
+
+#result, #certificate {
+  display: none;
+}
+
+.certificate-box {
+  border: 5px double #4a90e2;
+  padding: 30px;
+  text-align: center;
+  border-radius: 15px;
+  background: #fff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<h2>Kuiz Imbangan & Kestabilan</h2>
+<p>Sila jawab semua soalan dengan teliti</p>
+</header>
+
+<div class="card">
+<label>Nama:</label>
+<input type="text" id="nama">
+<label>Kelas:</label>
+<input type="text" id="kelas">
+</div>
+
+<div id="quiz"></div>
+
+<button onclick="submitQuiz()">Hantar Jawapan</button>
+
+<div id="result" class="card"></div>
+
+<button onclick="generateCert()" id="btnCert" style="display:none;">Jana Sijil</button>
+
+<div id="certificate" class="card certificate-box"></div>
+
+</div>
+
+<script>
+const questions = [
+{q:"Aktiviti imbangan dinamik?", options:["Lompat jauh","Kereta sorong berganda","Bola jaring","Tarik tali"], answer:1, tp:"TP3"},
+{q:"Apa bantu kestabilan?", options:["Kekuatan anggota badan","Warna pakaian","Saiz kasut","Cuaca"], answer:0, tp:"TP3"},
+{q:"Formasi piramid ialah?", options:["Dinamik","Statik","Larian","Bola"], answer:1, tp:"TP3"},
+{q:"Faktor imbangan?", options:["Tapak sokongan","Warna lantai","Pakaian","Muzik"], answer:0, tp:"TP4"},
+{q:"Koordinasi penting dalam imbangan.", options:["Betul","Salah"], answer:0, tp:"TP3"},
+{q:"Tapak kecil lebih stabil.", options:["Betul","Salah"], answer:1, tp:"TP3"},
+{q:"Pusat graviti mempengaruhi kestabilan.", options:["Betul","Salah"], answer:0, tp:"TP4"},
+{q:"Berat tidak mempengaruhi kestabilan.", options:["Betul","Salah"], answer:1, tp:"TP5"}
+];
+
+const quizDiv = document.getElementById("quiz");
+
+questions.forEach((item, index)=>{
+  let html = `<div class="card">
+  <b>${index+1}. ${item.q}</b>
+  <span class="badge">${item.tp}</span><br>`;
+  
+  item.options.forEach((opt,i)=>{
+    html += `<label class="option">
+    <input type="radio" name="q${index}" value="${i}"> ${opt}
+    </label>`;
+  });
+
+  html += `<div id="feedback${index}"></div></div>`;
+  quizDiv.innerHTML += html;
+});
+
+function submitQuiz(){
+  let score = 0;
+  for(let i=0;i<questions.length;i++){
+    let selected = document.querySelector(`input[name="q${i}"]:checked`);
+    let feedback = document.getElementById("feedback"+i);
+
+    if(!selected){
+      alert("Sila jawab semua soalan dahulu!");
+      return;
+    }
+
+    if(parseInt(selected.value) === questions[i].answer){
+      score++;
+      feedback.innerHTML = "<span class='correct'>✅ Betul</span>";
+    } else {
+      feedback.innerHTML = `<span class='wrong'>❌ Salah. Jawapan: ${questions[i].options[questions[i].answer]}</span>`;
+    }
+  }
+
+  document.getElementById("result").style.display="block";
+  document.getElementById("result").innerHTML =
+  `<h3>Keputusan: ${score}/8</h3>`;
+
+  document.getElementById("btnCert").style.display="block";
+}
+
+function generateCert(){
+  const nama = document.getElementById("nama").value;
+  const kelas = document.getElementById("kelas").value;
+  const date = new Date().toLocaleDateString();
+
+  document.getElementById("certificate").style.display="block";
+  document.getElementById("certificate").innerHTML =
+  `<h2>SIJIL PENCAPAIAN</h2>
+  <p>Dianugerahkan kepada</p>
+  <h1>${nama}</h1>
+  <p>Kelas: ${kelas}</p>
+  <p>Atas pencapaian dalam kuiz</p>
+  <b>Imbangan & Kestabilan</b><br><br>
+  <p>Tarikh: ${date}</p>`;
+}
+</script>
+
+</body>
+</html>
